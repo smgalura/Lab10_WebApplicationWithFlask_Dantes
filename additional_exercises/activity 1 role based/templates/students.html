@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+{% block content %}
+
+{% if current_user.role == 'admin' %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Add Student</h5>
+        <form method="POST" action="{{ url_for('add_student') }}" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="full_name" class="form-control" placeholder="Full name" required>
+            </div>
+            <div class="col-md-5">
+                <input type="email" name="email" class="form-control" placeholder="Email" required>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="mb-3">
+            {% if current_user.role == 'admin' %}Admin Dashboard{% else %}Student List (read-only){% endif %}
+        </h5>
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>#</th><th>Full Name</th><th>Email</th>
+                    {% if current_user.role == 'admin' %}<th class="text-end">Action</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+            {% for s in students %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ s.full_name }}</td>
+                    <td>{{ s.email }}</td>
+                    {% if current_user.role == 'admin' %}
+                    <td class="text-end">
+                        <form method="POST" action="{{ url_for('delete_student', student_id=s.id) }}"
+                              onsubmit="return confirm('Delete this student?');">
+                            <button class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center text-muted">No students yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
